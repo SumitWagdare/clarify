@@ -9,3 +9,10 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **Dependencies:** Verified package names and publish dates (>14 days before 2026-12-08) on npm; installed exact-pinned React `18.3.1`, ReactDOM `18.3.1`, Zod `4.6.7`, Vite `8.3.8`, `@vitejs/plugin-react` `6.3.0`, TypeScript `5.9.3`, Vitest `4.1.12`, `@testing-library/react` `16.3.3`, `@testing-library/dom` `10.4.2`, `jsdom` `31.0.1`, `@playwright/test` `1.65.1`, `@axe-core/playwright` `4.11.3`, ESLint `9.39.5`, `eslint-plugin-react` `7.37.5`, `typescript-eslint` `8.73.0`, and `@types/*` with `--ignore-scripts`.
 - **Tooling & Hardening:** Configured strict TS (`tsconfig.app.json`, `tsconfig.api.json` with isolated `typeRoots`), ESLint flat config (`react/no-danger: error`, forbidden `style` prop, forbidden `localStorage`/`sessionStorage`), `vercel.json` strict CSP and security headers, and Playwright localhost config.
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (1 passed), and `npm run build` all exited 0.
+- **Commit:** `9a5f08b` (`chore(m0): initialize Clarify repo, pinned tooling, and security config`).
+
+## 2026-12-08 — M1: Data Contract, Schemas & Project-Type Registry
+
+- **Schemas (`src/shared/schemas.ts`, `src/shared/types.ts`):** Implemented strict Zod schemas (`AnalysisResultSchema`, `ModelProposalSchema`, `ItemSchema`, `EvidenceSchema`, `MissingFieldSchema`, `BriefFieldSchema`, `AnalyzeRequestBodySchema`) plus recursive `safeJsonParse`/`assertNoDangerousKeys` rejecting `__proto__`, `constructor`, and `prototype`.
+- **Registry & Samples (`src/shared/registry.ts`, `src/shared/samples.ts`):** Added the 5 project types (`website`, `app`, `design`, `content`, `other`) with missing-field specs, keyword detector, and 3 synthetic sample requests.
+- **Verification:** `npm run lint`, `npm run typecheck`, and `npm run test` (8/8 passed) all exited 0.
