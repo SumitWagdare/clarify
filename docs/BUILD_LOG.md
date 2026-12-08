@@ -1,0 +1,11 @@
+# Build Log
+
+Dated architectural decisions, milestone progress, and commits for **Clarify**.
+
+## 2026-12-08 — M0: Plan Approval & Repo Baseline
+
+- **Decision:** Implementation plan approved covering M0–M7, strict shared Zod contract (`src/shared`), deterministic validator-first architecture ("the model proposes; deterministic code decides"), class-only styling for strict CSP, and mock-provider testing prior to M6.
+- **Files initialized:** Created `.gitignore` first (`.env*`, `dist/`, `node_modules/`, test artifacts), `.env.example` (variable names only), `README.md` skeleton, `docs/BUILD_LOG.md`, and `docs/TEST_LOG.md`.
+- **Dependencies:** Verified package names and publish dates (>14 days before 2026-12-08) on npm; installed exact-pinned React `18.3.1`, ReactDOM `18.3.1`, Zod `4.6.7`, Vite `8.3.8`, `@vitejs/plugin-react` `6.3.0`, TypeScript `5.9.3`, Vitest `4.1.12`, `@testing-library/react` `16.3.3`, `@testing-library/dom` `10.4.2`, `jsdom` `31.0.1`, `@playwright/test` `1.65.1`, `@axe-core/playwright` `4.11.3`, ESLint `9.39.5`, `eslint-plugin-react` `7.37.5`, `typescript-eslint` `8.73.0`, and `@types/*` with `--ignore-scripts`.
+- **Tooling & Hardening:** Configured strict TS (`tsconfig.app.json`, `tsconfig.api.json` with isolated `typeRoots`), ESLint flat config (`react/no-danger: error`, forbidden `style` prop, forbidden `localStorage`/`sessionStorage`), `vercel.json` strict CSP and security headers, and Playwright localhost config.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (1 passed), and `npm run build` all exited 0.
