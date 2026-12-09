@@ -445,8 +445,7 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
           <div>
             <h1 className="brand-title">{APP_NAME}</h1>
             <p className="brand-subtitle">
-              Source-quoted freelance intake: extract only verified facts, flag gaps, and draft
-              client questions.
+              Turn messy client requests into verified briefs and clear follow-up questions.
             </p>
           </div>
         </div>
@@ -554,10 +553,8 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
             <h2 id="empty-heading" className="section-heading">
               No request analysed yet
             </h2>
-            <p>
-              Paste a single client request or load a sample above, then select{' '}
-              <strong>Analyze</strong> to view source-quoted findings, an editable brief, and
-              prioritised follow-up questions.
+            <p className="empty-subtitle">
+              Paste a client request or pick a sample above, then click <strong>Analyze</strong>.
             </p>
           </section>
         ) : (
@@ -610,14 +607,12 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
 
       <footer className="app-footer">
         <p>
-          <strong>Active mode:</strong>{' '}
+          <strong>{mode === 'rules' ? 'Rules-only' : 'AI-assisted (opt-in)'}:</strong>{' '}
           {mode === 'rules'
-            ? 'Rules-only (text stays in your browser; zero network requests are made).'
-            : 'AI-assisted opt-in (when consented and analysed, text is sent to /api/analyze and NVIDIA NIM free tier).'}
-        </p>
-        <p>
-          Nothing is saved by Clarify (in-memory only, no cookies or browser storage), and nothing is
-          ever sent to a client automatically. Use synthetic or non-confidential text in this demo.
+            ? 'Text stays in your browser (zero network requests).'
+            : 'Consented requests are sent to /api/analyze and NVIDIA NIM free tier.'}{' '}
+          Nothing is saved or sent to clients automatically. Use synthetic or non-confidential text
+          in this demo.
         </p>
       </footer>
     </div>

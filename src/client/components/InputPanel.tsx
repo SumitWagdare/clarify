@@ -1,5 +1,5 @@
-import { MAX_REQUEST_LENGTH, SYNTHETIC_SAMPLES } from '../../shared/index';
-import type { ProjectType, SampleRequest } from '../../shared/index';
+import { MAX_REQUEST_LENGTH, SYNTHETIC_SAMPLES } from '../../shared/index.js';
+import type { ProjectType, SampleRequest } from '../../shared/index.js';
 
 export type AnalysisMode = 'rules' | 'ai';
 
@@ -40,13 +40,12 @@ export function InputPanel({
 
   return (
     <section className="card input-section" aria-labelledby="input-heading">
-      <h2 id="input-heading" className="section-heading">
-        Paste client request
+      <h2 id="input-heading" className="sr-only">
+        Client request input
       </h2>
-
       <div className="input-label-row">
-        <label htmlFor="request-input" className="field-label">
-          Client message or email (pasted verbatim, never sent automatically)
+        <label htmlFor="request-input" className="section-heading">
+          Client message or email
         </label>
         <span
           id="request-char-count"
@@ -61,67 +60,69 @@ export function InputPanel({
         className="request-textarea"
         value={requestText}
         onChange={(event) => onRequestTextChange(event.target.value)}
-        placeholder="Paste one client request here (1 to 4,000 characters)..."
+        placeholder="Paste a client request here (up to 4,000 characters)..."
         aria-describedby="request-char-count request-hint"
-        rows={5}
+        rows={4}
       />
 
-      <p id="request-hint" className="consent-note">
-        Use synthetic or non-confidential text in this demo.
-      </p>
-
-      <fieldset className="mode-fieldset">
-        <legend className="mode-legend">Analysis mode</legend>
-        <div className="radio-row">
-          <label className="radio-label" htmlFor="mode-rules">
-            <input
-              id="mode-rules"
-              type="radio"
-              name="analysis-mode"
-              value="rules"
-              checked={mode === 'rules'}
-              onChange={() => onModeChange('rules')}
-            />
-            <span>Rules-only (default — runs locally, sends zero network requests)</span>
-          </label>
-          <label className="radio-label" htmlFor="mode-ai">
-            <input
-              id="mode-ai"
-              type="radio"
-              name="analysis-mode"
-              value="ai"
-              checked={mode === 'ai'}
-              onChange={() => onModeChange('ai')}
-            />
-            <span>AI-assisted (opt-in via NVIDIA NIM free tier)</span>
-          </label>
+      <div className="input-toolbar">
+        <div className="sample-group" role="group" aria-label="Load sample request">
+          <span className="toolbar-label">Samples:</span>
+          {SYNTHETIC_SAMPLES.map((sample) => (
+            <button
+              key={sample.id}
+              type="button"
+              className="btn btn-chip"
+              onClick={() => onLoadSample(sample)}
+              disabled={isLoading}
+            >
+              {sample.title}
+            </button>
+          ))}
         </div>
-
-        {mode === 'ai' ? (
-          <div className="consent-box">
-            <label className="checkbox-label" htmlFor="ai-consent-checkbox">
-              <input
-                id="ai-consent-checkbox"
-                type="checkbox"
-                checked={aiConsentChecked}
-                onChange={(event) => onAiConsentChange(event.target.checked)}
-              />
-              <span>My request text will be sent to NVIDIA NIM (free tier) for analysis.</span>
-            </label>
-            <p className="consent-note">
-              Under NVIDIA Developer Trial (free-tier) terms, prompts and outputs are recorded and
-              may be used to improve NVIDIA products and models (prototyping/demo only; do not send
-              confidential data). Deterministic rules and strict validation still run on every
-              result.
-            </p>
-          </div>
-        ) : null}
-      </fieldset>
+        <p id="request-hint" className="subtle-hint">
+          Use synthetic or non-confidential text in this demo.
+        </p>
+      </div>
 
       <div className="controls-grid">
+        <fieldset className="mode-fieldset">
+          <legend className="sr-only">Analysis mode</legend>
+          <div className="radio-row">
+            <label
+              className={mode === 'rules' ? 'radio-pill radio-pill-active' : 'radio-pill'}
+              htmlFor="mode-rules"
+            >
+              <input
+                id="mode-rules"
+                type="radio"
+                name="analysis-mode"
+                value="rules"
+                checked={mode === 'rules'}
+                onChange={() => onModeChange('rules')}
+              />
+              <span>Rules-only (local)</span>
+            </label>
+            <label
+              className={mode === 'ai' ? 'radio-pill radio-pill-active' : 'radio-pill'}
+              htmlFor="mode-ai"
+            >
+              <input
+                id="mode-ai"
+                type="radio"
+                name="analysis-mode"
+                value="ai"
+                checked={mode === 'ai'}
+                onChange={() => onModeChange('ai')}
+              />
+              <span>AI-assisted (opt-in)</span>
+            </label>
+          </div>
+        </fieldset>
+
         <div className="control-group">
-          <label htmlFor="project-type-select" className="field-label">
-            Project type
+          <label htmlFor="project-type-select" className="toolbar-label">
+            Type
           </label>
           <select
             id="project-type-select"
@@ -139,23 +140,6 @@ export function InputPanel({
             <option value="other">Other</option>
           </select>
 
-          <div className="control-group" role="group" aria-label="Load sample request">
-            <span className="field-label">Load sample:</span>
-            {SYNTHETIC_SAMPLES.map((sample) => (
-              <button
-                key={sample.id}
-                type="button"
-                className="btn btn-small"
-                onClick={() => onLoadSample(sample)}
-                disabled={isLoading}
-              >
-                {sample.title}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="control-group">
           <button
             type="button"
             className="btn"
@@ -174,6 +158,24 @@ export function InputPanel({
           </button>
         </div>
       </div>
+
+      {mode === 'ai' ? (
+        <div className="consent-box">
+          <label className="checkbox-label" htmlFor="ai-consent-checkbox">
+            <input
+              id="ai-consent-checkbox"
+              type="checkbox"
+              checked={aiConsentChecked}
+              onChange={(event) => onAiConsentChange(event.target.checked)}
+            />
+            <span>My request text will be sent to NVIDIA NIM (free tier) for analysis.</span>
+          </label>
+          <p className="subtle-hint">
+            Free-tier prompts may be used by NVIDIA to improve products; strict validation still
+            runs on every result.
+          </p>
+        </div>
+      ) : null}
     </section>
   );
 }

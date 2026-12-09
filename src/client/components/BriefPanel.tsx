@@ -1,5 +1,5 @@
-import { getFieldLabel } from '../../shared/index';
-import type { BriefField, ProjectType } from '../../shared/index';
+import { getFieldLabel } from '../../shared/index.js';
+import type { BriefField, ProjectType } from '../../shared/index.js';
 
 export interface BriefPanelProps {
   projectType: ProjectType;
@@ -43,6 +43,7 @@ export function BriefPanel({
           const isNa = notApplicableFields.has(field.key);
           const inputId = `brief-field-${field.key}`;
           const label = getFieldLabel(projectType, field.key);
+          const showMeta = field.editedByUser || isNa || field.sourceItemIds.length > 0;
 
           return (
             <li key={field.key} className="brief-card">
@@ -50,15 +51,20 @@ export function BriefPanel({
                 <label htmlFor={inputId} className="field-label">
                   {label}
                 </label>
-                <span
-                  className={
-                    field.status === 'confirmed'
-                      ? 'status-badge status-confirmed'
-                      : 'status-badge status-tbc'
-                  }
-                >
-                  {field.status === 'confirmed' ? '✓ Confirmed' : '— To be confirmed'}
-                </span>
+                <div className="badge-row">
+                  {field.editedByUser ? (
+                    <span className="status-badge status-unclear">Edited by you</span>
+                  ) : null}
+                  <span
+                    className={
+                      field.status === 'confirmed'
+                        ? 'status-badge status-confirmed'
+                        : 'status-badge status-tbc'
+                    }
+                  >
+                    {field.status === 'confirmed' ? '✓ Confirmed' : '— To be confirmed'}
+                  </span>
+                </div>
               </div>
 
               <input
@@ -69,17 +75,14 @@ export function BriefPanel({
                 onChange={(event) => onEditField(field.key, event.target.value)}
               />
 
-              <div className="brief-meta">
-                {field.editedByUser ? (
-                  <span className="status-badge status-unclear">Edited by you</span>
-                ) : null}
-                {isNa ? <span>Marked not applicable</span> : null}
-                {field.sourceItemIds.length > 0 ? (
-                  <span>Quoted from {field.sourceItemIds.length} verified item(s)</span>
-                ) : (
-                  <span>Confirmed items only</span>
-                )}
-              </div>
+              {showMeta && (isNa || field.sourceItemIds.length > 0) ? (
+                <div className="brief-meta">
+                  {isNa ? <span>Marked not applicable</span> : null}
+                  {field.sourceItemIds.length > 0 ? (
+                    <span>From {field.sourceItemIds.length} verified quote(s)</span>
+                  ) : null}
+                </div>
+              ) : null}
             </li>
           );
         })}
