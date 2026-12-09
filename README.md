@@ -8,6 +8,27 @@ Paste a single client request. Clarify keeps the analysed request text visible a
 
 ---
 
+## Quick Start
+
+```bash
+git clone https://github.com/SumitWagdare/clarify.git
+cd clarify
+npm ci --ignore-scripts
+npm run dev
+```
+
+Open the local URL printed by Vite (works immediately in **Rules-only** mode with zero API keys).
+
+**Optional AI mode (local):** create `.env.local` (never commit `.env*` files):
+```text
+AI_PROVIDER=nvidia
+NVIDIA_API_KEY=nvapi-your-key-here
+MODEL_NAME=nvidia/nemotron-3.5-lightning-30b-a3b
+DAILY_CALL_CAP=200
+```
+
+---
+
 ## Architecture
 
 - **Client (`src/client/`)**: Single-page React 18 + TypeScript app using class-only CSS (`src/client/styles.css`) for strict CSP compatibility. State lives in React memory only (no database, accounts, cookies, analytics, `localStorage`, or `sessionStorage`).
@@ -35,7 +56,7 @@ Paste a single client request. Clarify keeps the analysed request text visible a
 ## Disclosures
 
 - **Assistant / IDE:** Built with Google Antigravity.
-- **Models & External APIs:** Optional server-side integration with NVIDIA NIM (`z-ai/glm-5.3-flash` via `NVIDIA_API_KEY` and `MODEL_NAME`, or Google Gemini REST API via `GEMINI_API_KEY` and `MODEL_NAME`). Under NVIDIA Developer Trial (`build.nvidia.com` free-tier) terms, prompts and outputs are recorded and may be used to improve NVIDIA products and models, and the free tier is intended for prototyping/demo use rather than confidential or production workloads—use synthetic or non-confidential text in this demo.
+- **Models & External APIs:** Optional server-side integration with NVIDIA NIM (e.g. `nvidia/nemotron-3.5-lightning-30b-a3b` via `NVIDIA_API_KEY` and `MODEL_NAME`, or Google Gemini REST API via `GEMINI_API_KEY` and `MODEL_NAME`). Under NVIDIA Developer Trial (`build.nvidia.com` free-tier) terms, prompts and outputs are recorded and may be used to improve NVIDIA products and models, and the free tier is intended for prototyping/demo use rather than confidential or production workloads—use synthetic or non-confidential text in this demo.
 - **Libraries:** React `18.3.1`, ReactDOM `18.3.1`, Zod `4.6.7`, Vite `8.3.8`, TypeScript `5.9.3`, Vitest `4.1.12`, `@testing-library/react` `16.3.3`, `@testing-library/dom` `10.4.2`, `jsdom` `31.0.1`, `@playwright/test` `1.65.1`, `@axe-core/playwright` `4.11.3`, ESLint `9.39.5`, `eslint-plugin-react` `7.37.5`, `typescript-eslint` `8.73.0`.
 - **Assets:** No AI-generated images, fonts, or third-party scripts are used.
 
@@ -49,30 +70,16 @@ Paste a single client request. Clarify keeps the analysed request text visible a
 
 ---
 
-## Security & Vercel Deployment Checklist
+## Deploy to Vercel & Security Checklist
 
-### Local Development
-```bash
-npm ci --ignore-scripts
-npm run dev
-```
-If you test AI-assisted mode locally, create `.env.local` yourself (never commit `.env*` files) with:
-```text
-AI_PROVIDER=nvidia
-NVIDIA_API_KEY=your-key-here
-MODEL_NAME=z-ai/glm-5.3-flash
-DAILY_CALL_CAP=200
-```
-
-### Deploying to Vercel
-1. Connect the repository in Vercel (framework preset: **Vite**; build command: `npm run build`; output directory: `dist`; serverless function: `api/analyze.ts`).
-2. Add environment variables in **Vercel Project Settings → Environment Variables** (never prefix with `VITE_`):
+1. Import the repo in **Vercel** (Preset: **Vite**, Build: `npm run build`, Output: `dist`, Function: `api/analyze.ts`).
+2. Add Environment Variables in **Vercel Project Settings** (never prefix with `VITE_`):
    - `AI_PROVIDER=nvidia`
    - `NVIDIA_API_KEY` (or `GEMINI_API_KEY` if using Gemini)
-   - `MODEL_NAME` (`z-ai/glm-5.3-flash`)
-   - `DAILY_CALL_CAP` (optional, defaults to `200`)
+   - `MODEL_NAME=nvidia/nemotron-3.5-lightning-30b-a3b`
+   - `DAILY_CALL_CAP=200` (optional best-effort default)
 3. **Human Security Checklist (required before sharing publicly):**
-   - [ ] Configure a **Vercel Firewall rate-limit rule** on `/api/analyze` (the in-memory counter does not enforce limits across serverless instances).
+   - [ ] Configure a **Vercel Firewall rate-limit rule** on `/api/analyze` (in-memory counters reset across serverless instances).
    - [ ] Set a **provider spend cap and quota alert** in your provider console.
    - [ ] **Restrict/scope the API key** where supported by the provider.
    - [ ] **Rotate the API key immediately** if it is ever exposed in logs, screenshots, or commits.
