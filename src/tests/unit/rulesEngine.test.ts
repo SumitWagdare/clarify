@@ -111,4 +111,13 @@ describe('M2 rules engine', () => {
       expect(elapsedMs).toBeLessThan(200);
     }
   });
+
+  it('extracts informal store and booking features with exact slice offsets', () => {
+    const text = 'Need an online store with appointment booking and google maps.';
+    const out = runRulesEngine(text);
+    const quotes = out.items.filter((i) => i.status === 'confirmed').map((i) => i.evidence[0]?.quote);
+    expect(quotes).toEqual(
+      expect.arrayContaining(['online store', 'appointment booking', 'google maps'])
+    );
+  });
 });

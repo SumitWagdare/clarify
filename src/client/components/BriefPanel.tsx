@@ -6,8 +6,10 @@ export interface BriefPanelProps {
   brief: readonly BriefField[];
   notApplicableFields: ReadonlySet<string>;
   copiedBrief: boolean;
+  copiedSummary: boolean;
   onEditField: (key: string, value: string) => void;
   onCopyBrief: () => void;
+  onCopySummary: () => void;
 }
 
 export function BriefPanel({
@@ -15,8 +17,10 @@ export function BriefPanel({
   brief,
   notApplicableFields,
   copiedBrief,
+  copiedSummary,
   onEditField,
-  onCopyBrief
+  onCopyBrief,
+  onCopySummary
 }: BriefPanelProps) {
   return (
     <section className="card" aria-labelledby="brief-heading">
@@ -24,9 +28,14 @@ export function BriefPanel({
         <h2 id="brief-heading" className="section-heading">
           Editable brief
         </h2>
-        <button type="button" className="btn btn-small" onClick={onCopyBrief}>
-          {copiedBrief ? 'Copied brief' : 'Copy brief'}
-        </button>
+        <div className="banner-actions">
+          <button type="button" className="btn btn-small" onClick={onCopyBrief}>
+            {copiedBrief ? 'Copied brief' : 'Copy brief'}
+          </button>
+          <button type="button" className="btn btn-small" onClick={onCopySummary}>
+            {copiedSummary ? 'Copied summary' : 'Copy full summary'}
+          </button>
+        </div>
       </div>
 
       <ul className="brief-list">

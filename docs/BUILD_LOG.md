@@ -68,3 +68,11 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 
 - **Dev Server (`vite.config.ts`):** Added a dev-only `configureServer` middleware for `POST /api/analyze` that loads local `.env.local` server-side in Node via `loadEnv` and delegates to `src/server/analyzeHandler.ts` (never bundled into `dist/` or exposed to client `VITE_*` env vars).
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 46/46), `npm run build`, and `npm run test:e2e` (3/3) passed.
+- **Commit:** `4539fc9` (`chore(dev): wire dev-only /api/analyze middleware in Vite`).
+
+## 2026-12-09 — Post-M7 Improvements: Hybrid Rules Merge, Expanded Patterns & Summary Copy
+
+- **AI + Rules Merge (`src/server/analyzeHandler.ts`):** Added `mergeRulesChecksIntoProposal` so non-overlapping deterministic `runRulesEngine` findings (such as missed vague terms or relative dates) are merged before `validateAnalysisProposal` runs.
+- **Expanded Rules Coverage (`src/shared/rulesEngine.ts`):** Added safe, exact-phrase deliverable, feature, vague-quality, and relative-timing terms (`online store`, `appointment booking`, `google maps`, `as soon as possible`, etc.).
+- **One-Click Summary Copy (`src/client/components/BriefPanel.tsx`, `src/client/App.tsx`):** Added `Copy full summary` button copying the current edited brief and active numbered client questions as plain text.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 48/48), `npm run build`, `npm run test:e2e` (3/3), and `npm run audit:deps` (0 vulnerabilities) all passed.

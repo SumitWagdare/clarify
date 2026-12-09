@@ -155,6 +155,7 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
   const [copiedQuestionIndex, setCopiedQuestionIndex] = useState<number | null>(null);
   const [copiedAllQuestions, setCopiedAllQuestions] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
   const hasUserEdits = useMemo(() => briefState.some((field) => field.editedByUser), [briefState]);
@@ -189,6 +190,7 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
     setCopiedQuestionIndex(null);
     setCopiedAllQuestions(false);
     setCopiedBrief(false);
+    setCopiedSummary(false);
 
     const confirmedCount = next.items.filter((i) => i.status === 'confirmed').length;
     const unclearCount = next.items.filter((i) => i.status === 'unclear').length;
@@ -342,7 +344,25 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
     const ok = await copyPlainText(text);
     if (ok) {
       setCopiedBrief(true);
+      setCopiedSummary(false);
       setLiveAnnouncement('Brief copied to clipboard.');
+    }
+  };
+
+  const handleCopySummary = async () => {
+    if (!result) {
+      return;
+    }
+    const briefText = formatBriefPlainText(result.projectType, briefState, notApplicableFields);
+    const questionsBlock =
+      activeQuestions.length > 0
+        ? `\n\nClient Questions:\n${activeQuestions.map((q, idx) => `${idx + 1}. ${q}`).join('\n')}`
+        : '';
+    const ok = await copyPlainText(`${briefText}${questionsBlock}`);
+    if (ok) {
+      setCopiedSummary(true);
+      setCopiedBrief(false);
+      setLiveAnnouncement('Full brief and questions summary copied to clipboard.');
     }
   };
 
@@ -388,6 +408,7 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
     setCopiedQuestionIndex(null);
     setCopiedAllQuestions(false);
     setCopiedBrief(false);
+    setCopiedSummary(false);
     setLiveAnnouncement('Cleared all request text and analysis results.');
   };
 
@@ -540,9 +561,13 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
               brief={briefState}
               notApplicableFields={notApplicableFields}
               copiedBrief={copiedBrief}
+              copiedSummary={copiedSummary}
               onEditField={handleEditBriefField}
               onCopyBrief={() => {
                 void handleCopyBrief();
+              }}
+              onCopySummary={() => {
+                void handleCopySummary();
               }}
             />
 

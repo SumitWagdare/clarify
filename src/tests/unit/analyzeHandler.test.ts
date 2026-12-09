@@ -355,4 +355,43 @@ describe('M6 /api/analyze server hardening (mock provider)', () => {
     expect(res2.res.statusCode).toBe(429);
     expect(res2.getJson()).toEqual({ error: 'RATE_LIMITED' });
   });
+
+  it('merges deterministic rules-engine vague and timing flags missed by AI proposals', async () => {
+    const provider: AnalysisProvider = {
+      analyze: vi.fn().mockResolvedValue({
+        projectType: 'website',
+        items: [
+          {
+            id: 'ai-1',
+            category: 'deliverable',
+            label: 'website',
+            status: 'confirmed',
+            evidence: [{ quote: 'website', start: 15, end: 22 }],
+            reason: 'Explicit deliverable.'
+          }
+        ],
+        missingFields: []
+      })
+    };
+
+    const req = createMockReq({
+      body: JSON.stringify({ request_text: 'Build a modern website quickly.' })
+    });
+    const { res, getJson } = createMockRes();
+    await handleAnalyzeRequest(req, res, {
+      getProvider: () => provider,
+      limiter: new DailyCapLimiter(),
+      log: () => {}
+    });
+
+    expect(res.statusCode).toBe(200);
+    const items = getJson().items as Array<{ label: string; status: string }>;
+    expect(items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ label: 'website', status: 'confirmed' }),
+        expect.objectContaining({ label: 'modern', status: 'unclear' }),
+        expect.objectContaining({ label: 'quickly', status: 'unclear' })
+      ])
+    );
+  });
 });

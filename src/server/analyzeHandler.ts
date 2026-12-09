@@ -3,12 +3,14 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   AnalyzeRequestBodySchema,
   InputValidationError,
+  ModelProposalSchema,
   ValidatorRejectionError,
+  runRulesEngine,
   safeJsonParse,
   sanitiseRequestText,
   validateAnalysisProposal
 } from '../shared/index';
-import type { ApiErrorCode } from '../shared/index';
+import type { ApiErrorCode, Evidence, Item, ModelProposal } from '../shared/index';
 import { ProviderError, createGeminiProviderFromEnv } from './provider';
 import type { AnalysisProvider } from './provider';
 
@@ -215,6 +217,50 @@ async function callProviderWithSingleRetry(
   throw new ProviderError('PROVIDER_ERROR', 'Provider failed.', false);
 }
 
+function evidenceOverlaps(a: Evidence, b: Evidence): boolean {
+  return a.start < b.end && b.start < a.end;
+}
+
+function mergeRulesChecksIntoProposal(
+  proposal: unknown,
+  analysedText: string,
+  projectTypeHint?: ModelProposal['projectType']
+): unknown {
+  const parsed = ModelProposalSchema.safeParse(proposal);
+  if (!parsed.success) {
+    return proposal;
+  }
+
+  const rules = runRulesEngine(analysedText, projectTypeHint ?? parsed.data.projectType);
+  const existingEvidence: Evidence[] = [];
+  for (const item of parsed.data.items) {
+    for (const ev of item.evidence) {
+      existingEvidence.push(ev);
+    }
+  }
+
+  const mergedItems: Item[] = [...parsed.data.items];
+  for (const ruleItem of rules.items) {
+    if (mergedItems.length >= 40) {
+      break;
+    }
+    const primary = ruleItem.evidence[0];
+    if (!primary) {
+      continue;
+    }
+    const overlapsExisting = existingEvidence.some((ev) => evidenceOverlaps(ev, primary));
+    if (!overlapsExisting) {
+      mergedItems.push(ruleItem);
+      existingEvidence.push(primary);
+    }
+  }
+
+  return {
+    ...parsed.data,
+    items: mergedItems
+  };
+}
+
 /**
  * Hardened Vercel-compatible request handler for POST /api/analyze.
  */
@@ -317,7 +363,12 @@ export async function handleAnalyzeRequest(
   }
 
   try {
-    const validated = validateAnalysisProposal(sanitised.analysedText, proposal, {
+    const mergedProposal = mergeRulesChecksIntoProposal(
+      proposal,
+      sanitised.analysedText,
+      bodyResult.data.project_type
+    );
+    const validated = validateAnalysisProposal(sanitised.analysedText, mergedProposal, {
       ...(sanitised.normalizedNotice ? { normalizedNotice: sanitised.normalizedNotice } : {})
     });
     writeJsonResponse(res, 200, validated);

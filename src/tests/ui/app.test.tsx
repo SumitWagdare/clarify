@@ -110,12 +110,20 @@ describe('M5 UI end-to-end rules-only flow', () => {
     });
     expect(writeTextMock.mock.calls[0]?.[0]).toContain('Deadline: May 15 (hard launch)');
 
-    // Copy all questions
-    fireEvent.click(screen.getByRole('button', { name: 'Copy all' }));
+    // Copy full summary -> includes both edited brief and numbered questions
+    fireEvent.click(screen.getByRole('button', { name: 'Copy full summary' }));
     await waitFor(() => {
       expect(writeTextMock).toHaveBeenCalledTimes(2);
     });
-    expect(writeTextMock.mock.calls[1]?.[0]).toContain('1.');
+    expect(writeTextMock.mock.calls[1]?.[0]).toContain('Deadline: May 15 (hard launch)');
+    expect(writeTextMock.mock.calls[1]?.[0]).toContain('Client Questions:');
+
+    // Copy all questions
+    fireEvent.click(screen.getByRole('button', { name: 'Copy all' }));
+    await waitFor(() => {
+      expect(writeTextMock).toHaveBeenCalledTimes(3);
+    });
+    expect(writeTextMock.mock.calls[2]?.[0]).toContain('1.');
 
     // Re-analysing warns before overwriting edits
     fireEvent.click(screen.getByRole('button', { name: 'Analyze' }));
