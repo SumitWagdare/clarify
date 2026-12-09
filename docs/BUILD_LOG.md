@@ -83,3 +83,10 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **Provider Adapter (`src/server/provider.ts`, `src/server/prompt.ts`, `src/server/analyzeHandler.ts`):** Added `NvidiaAnalysisProvider` behind `AnalysisProvider` (`https://integrate.api.nvidia.com/v1/chat/completions`, `Authorization: Bearer`, `temperature: 0`, `max_tokens: 2048`, `stream: false`, `response_format: { type: 'json_object' }`, optional JSON fence cleanup + `safeJsonParse`), plus `createProviderFromEnv` supporting `NVIDIA_API_KEY` / `AI_PROVIDER` alongside Gemini.
 - **Consent & Env Config (`src/client/components/InputPanel.tsx`, `src/client/App.tsx`, `.env.example`, `vite.config.ts`, `README.md`):** Updated UI consent and privacy text for NVIDIA NIM Developer Trial (free-tier) terms, forwarded `NVIDIA_API_KEY` and `AI_PROVIDER` in dev middleware, and added `nvapi-` / `NVIDIA_API_KEY` to `clarify.spec.ts` `dist/` scan.
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 50/50), `npm run build`, and `npm run test:e2e` (3/3) all passed.
+- **Commit:** `7fa5849` (`feat(ai): add NVIDIA NIM adapter for GLM 5.3 Flash and update consent terms`).
+
+## 2026-12-09 — Vercel Production ESM & Request Body Compatibility
+
+- **ESM Extensions (`api/analyze.ts`, `src/server/*`, `src/shared/*`):** Added explicit `.js` extensions on all relative imports for Node ESM (`"type": "module"`) compatibility on Vercel serverless functions.
+- **Body Parsing (`api/analyze.ts`, `src/server/analyzeHandler.ts`):** Added `export const config = { api: { bodyParser: false } }` and a safe pre-parsed `req.body` fallback in `readJsonBodyWithLimit` (still enforcing `MAX_BODY_BYTES = 16 KB` and `assertNoDangerousKeys`) when Vercel's Node runtime consumes the request stream before invoking the handler.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 52/52), `npm run build`, and `npm run test:e2e` (3/3) all passed.

@@ -1,5 +1,5 @@
-import { detectProjectType, getRegistryFields } from './registry';
-import type { Item, ItemCategory, ItemStatus, MissingField, ProjectType } from './types';
+import { detectProjectType, getRegistryFields } from './registry.js';
+import type { Item, ItemCategory, ItemStatus, MissingField, ProjectType } from './types.js';
 
 export interface SentenceSpan {
   text: string;

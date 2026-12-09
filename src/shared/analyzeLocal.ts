@@ -1,7 +1,7 @@
-import { runRulesEngine } from './rulesEngine';
-import { sanitiseRequestText } from './sanitiser';
-import type { AnalysisResult, ProjectType } from './types';
-import { validateAnalysisProposal } from './validator';
+import { runRulesEngine } from './rulesEngine.js';
+import { sanitiseRequestText } from './sanitiser.js';
+import type { AnalysisResult, ProjectType } from './types.js';
+import { validateAnalysisProposal } from './validator.js';
 
 /**
  * End-to-end deterministic local analysis pipeline (Rules-only mode).

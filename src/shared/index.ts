@@ -1,17 +1,17 @@
 export const APP_NAME = 'Clarify';
 
-export { analyzeLocal } from './analyzeLocal';
-export { buildBrief } from './briefBuilder';
+export { analyzeLocal } from './analyzeLocal.js';
+export { buildBrief } from './briefBuilder.js';
 export {
   detectProjectType,
   getFieldLabel,
   getRegistryFields,
   PROJECT_TYPE_REGISTRY
-} from './registry';
-export { computeMissingFields, isFieldSatisfied, runRulesEngine, splitSentences } from './rulesEngine';
-export { SYNTHETIC_SAMPLES } from './samples';
-export { InputValidationError, sanitiseRequestText } from './sanitiser';
-export type { SanitiseErrorCode } from './sanitiser';
+} from './registry.js';
+export { computeMissingFields, isFieldSatisfied, runRulesEngine, splitSentences } from './rulesEngine.js';
+export { SYNTHETIC_SAMPLES } from './samples.js';
+export { InputValidationError, sanitiseRequestText } from './sanitiser.js';
+export type { SanitiseErrorCode } from './sanitiser.js';
 export {
   AnalysisResultSchema,
   AnalyzeRequestBodySchema,
@@ -33,8 +33,8 @@ export {
   TBC_VALUE,
   assertNoDangerousKeys,
   safeJsonParse
-} from './schemas';
-export type * from './types';
+} from './schemas.js';
+export type * from './types.js';
 export {
   ValidatorRejectionError,
   containsConditional,
@@ -44,4 +44,4 @@ export {
   hasExplicitCalendarDate,
   isValidQuestion,
   validateAnalysisProposal
-} from './validator';
+} from './validator.js';

@@ -5,14 +5,15 @@ import {
   InputValidationError,
   ModelProposalSchema,
   ValidatorRejectionError,
+  assertNoDangerousKeys,
   runRulesEngine,
   safeJsonParse,
   sanitiseRequestText,
   validateAnalysisProposal
-} from '../shared/index';
-import type { ApiErrorCode, Evidence, Item, ModelProposal } from '../shared/index';
-import { ProviderError, createProviderFromEnv } from './provider';
-import type { AnalysisProvider } from './provider';
+} from '../shared/index.js';
+import type { ApiErrorCode, Evidence, Item, ModelProposal } from '../shared/index.js';
+import { ProviderError, createProviderFromEnv } from './provider.js';
+import type { AnalysisProvider } from './provider.js';
 
 export const MAX_BODY_BYTES = 16 * 1024;
 export const DEFAULT_DAILY_CALL_CAP = 200;
@@ -128,19 +129,48 @@ async function readJsonBodyWithLimit(req: IncomingMessage, maxBytes: number): Pr
     }
   }
 
+  const reqWithBody = req as IncomingMessage & { body?: unknown };
+
   const chunks: Buffer[] = [];
   let totalBytes = 0;
 
-  for await (const chunk of req) {
-    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    totalBytes += buf.byteLength;
-    if (totalBytes > maxBytes) {
-      throw new PayloadTooLargeError('Body exceeds limit.');
+  if (req.readable !== false && !req.readableEnded) {
+    for await (const chunk of req) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.byteLength;
+      if (totalBytes > maxBytes) {
+        throw new PayloadTooLargeError('Body exceeds limit.');
+      }
+      chunks.push(buf);
     }
-    chunks.push(buf);
   }
 
-  return Buffer.concat(chunks).toString('utf8');
+  if (totalBytes > 0) {
+    return Buffer.concat(chunks).toString('utf8');
+  }
+
+  if (reqWithBody.body !== undefined) {
+    if (typeof reqWithBody.body === 'string') {
+      if (Buffer.byteLength(reqWithBody.body, 'utf8') > maxBytes) {
+        throw new PayloadTooLargeError('Body exceeds limit.');
+      }
+      return reqWithBody.body;
+    }
+    if (Buffer.isBuffer(reqWithBody.body)) {
+      if (reqWithBody.body.byteLength > maxBytes) {
+        throw new PayloadTooLargeError('Body exceeds limit.');
+      }
+      return reqWithBody.body.toString('utf8');
+    }
+    assertNoDangerousKeys(reqWithBody.body);
+    const serialized = JSON.stringify(reqWithBody.body);
+    if (Buffer.byteLength(serialized, 'utf8') > maxBytes) {
+      throw new PayloadTooLargeError('Body exceeds limit.');
+    }
+    return serialized;
+  }
+
+  return '';
 }
 
 function resolveDailyCap(): number {

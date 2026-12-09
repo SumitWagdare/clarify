@@ -1,4 +1,4 @@
-import type { SampleRequest } from './types';
+import type { SampleRequest } from './types.js';
 
 export const SYNTHETIC_SAMPLES: readonly SampleRequest[] = [
   {

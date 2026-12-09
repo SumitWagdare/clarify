@@ -1,18 +1,18 @@
-import { buildBrief } from './briefBuilder';
-import { computeMissingFields, isFieldSatisfied, splitSentences } from './rulesEngine';
+import { buildBrief } from './briefBuilder.js';
+import { computeMissingFields, isFieldSatisfied, splitSentences } from './rulesEngine.js';
 import {
   AnalysisResultSchema,
   MAX_QUESTIONS,
   MAX_QUESTION_LENGTH,
   ModelProposalSchema
-} from './schemas';
+} from './schemas.js';
 import type {
   AnalysisResult,
   Evidence,
   Item,
   MissingField,
   ModelProposal
-} from './types';
+} from './types.js';
 
 export class ValidatorRejectionError extends Error {
   public readonly code = 'INVALID_OUTPUT' as const;

@@ -1,6 +1,6 @@
-import { getRegistryFields } from './registry';
-import { TBC_VALUE } from './schemas';
-import type { BriefField, Item, ProjectType } from './types';
+import { getRegistryFields } from './registry.js';
+import { TBC_VALUE } from './schemas.js';
+import type { BriefField, Item, ProjectType } from './types.js';
 
 function uniqueQuotes(items: readonly Item[]): string {
   const seen = new Set<string>();

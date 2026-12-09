@@ -1,5 +1,5 @@
-import { MAX_REQUEST_LENGTH, MIN_REQUEST_LENGTH } from './schemas';
-import type { SanitisedInput } from './types';
+import { MAX_REQUEST_LENGTH, MIN_REQUEST_LENGTH } from './schemas.js';
+import type { SanitisedInput } from './types.js';
 
 export type SanitiseErrorCode = 'INPUT_NOT_STRING' | 'INPUT_BLANK' | 'INPUT_OVER_LIMIT';
 

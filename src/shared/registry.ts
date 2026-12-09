@@ -1,4 +1,4 @@
-import type { ItemCategory, ProjectType } from './types';
+import type { ItemCategory, ProjectType } from './types.js';
 
 export interface RegistryFieldSpec {
   field: string;

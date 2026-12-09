@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { ProjectType } from '../shared/index';
+import type { ProjectType } from '../shared/index.js';
 
 export const SYSTEM_PROMPT = [
   'You are an intake analysis assistant for freelancers.',

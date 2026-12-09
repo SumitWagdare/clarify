@@ -1,6 +1,6 @@
-import { safeJsonParse } from '../shared/index';
-import type { ProjectType } from '../shared/index';
-import { SYSTEM_PROMPT, buildDelimitedUserPrompt } from './prompt';
+import { safeJsonParse } from '../shared/index.js';
+import type { ProjectType } from '../shared/index.js';
+import { SYSTEM_PROMPT, buildDelimitedUserPrompt } from './prompt.js';
 
 export interface AnalysisProvider {
   analyze(text: string, projectType?: string): Promise<unknown>;

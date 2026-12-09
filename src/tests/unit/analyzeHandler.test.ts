@@ -522,4 +522,31 @@ describe('M6 /api/analyze server hardening (mock provider)', () => {
       ])
     );
   });
+
+  it('handles Vercel pre-parsed req.body when IncomingMessage stream is already ended', async () => {
+    const provider: AnalysisProvider = {
+      analyze: vi.fn().mockResolvedValue({
+        projectType: 'website',
+        items: [],
+        missingFields: []
+      })
+    };
+
+    const req = createMockReq({ body: '' }) as IncomingMessage & {
+      body?: unknown;
+      readableEnded: boolean;
+    };
+    req.readableEnded = true;
+    req.body = { request_text: 'Build a website.' };
+
+    const { res, getJson } = createMockRes();
+    await handleAnalyzeRequest(req, res, {
+      getProvider: () => provider,
+      limiter: new DailyCapLimiter(),
+      log: () => {}
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(getJson().projectType).toBe('website');
+  });
 });

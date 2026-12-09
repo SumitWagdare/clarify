@@ -13,7 +13,7 @@ import type {
   MissingFieldSchema,
   ModelProposalSchema,
   ProjectTypeSchema
-} from './schemas';
+} from './schemas.js';
 
 export type ProjectType = z.infer<typeof ProjectTypeSchema>;
 export type ItemCategory = z.infer<typeof ItemCategorySchema>;
