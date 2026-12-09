@@ -421,12 +421,34 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
       </a>
 
       <header className="app-header">
-        <div>
-          <h1 className="brand-title">{APP_NAME}</h1>
-          <p className="brand-subtitle">
-            Source-quoted freelance intake: extract only verified facts, flag gaps, and draft
-            client questions.
-          </p>
+        <div className="brand-row">
+          <svg
+            className="brand-logo"
+            viewBox="0 0 64 64"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="64" height="64" rx="14" fill="#1D4ED8" />
+            <rect x="14" y="12" width="28" height="36" rx="4" fill="#FFFFFF" />
+            <rect x="20" y="20" width="16" height="3.5" rx="1.75" fill="#1D4ED8" />
+            <rect x="20" y="27.5" width="12" height="3.5" rx="1.75" fill="#64748B" />
+            <rect x="20" y="35" width="10" height="3.5" rx="1.75" fill="#94A3B8" />
+            <circle cx="44" cy="44" r="12" fill="#059669" stroke="#FFFFFF" strokeWidth="3" />
+            <path
+              d="M38.8 44.2L42.3 47.6L49.4 40.5"
+              stroke="#FFFFFF"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <div>
+            <h1 className="brand-title">{APP_NAME}</h1>
+            <p className="brand-subtitle">
+              Source-quoted freelance intake: extract only verified facts, flag gaps, and draft
+              client questions.
+            </p>
+          </div>
         </div>
 
         <span

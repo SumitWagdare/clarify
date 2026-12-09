@@ -1,10 +1,23 @@
+<p align="center">
+  <img src="public/clarify-logo.svg" alt="Clarify logo" width="72" height="72" />
+</p>
+
 # Clarify
 
-A trust-first intake assistant for freelancers.
+**A trust-first intake assistant for freelancers.**
 
-Paste a single client request. Clarify keeps the analysed request text visible and unchanged, extracts source-quoted findings classified as `Confirmed`, `Unclear`, or `Missing`, builds an editable brief strictly from `Confirmed` items (everything else says `"To be confirmed"`), and drafts prioritised, copyable client questions. Nothing is ever sent to a client automatically.
+Freelancers regularly receive client messages packed with vague goals (*"make it modern and fast"*), hidden contradictions (*"deliver Friday, launch Monday"*), negated requirements (*"no blog"*), and missing deadlines or acceptance criteria. Guessing or letting an AI fill in blanks creates scope creep and missed expectations.
+
+Clarify solves this by keeping the client's original request visible and unchanged, extracting only source-quoted findings classified as `Confirmed`, `Unclear`, or `Missing`, building an editable brief strictly from `Confirmed` items (everything else says `"To be confirmed"`), and generating prioritised, copyable follow-up questions. **Nothing is ever sent to a client automatically.**
 
 > **The One Rule:** If a finding cannot be tied to a verified quote in the analysed text, it cannot be `Confirmed`. The model proposes; deterministic code decides.
+
+### What You Get
+- **Original as analysed:** Read-only client request with colour- and label-coded highlights for verified spans.
+- **Confirmed / Unclear / Missing findings:** Every finding displays its exact verbatim quote and reason; conflicting dates or quantities are flagged explicitly.
+- **Editable Confirmed-only brief:** Populated exclusively from validated `Confirmed` quotes, with `"Edited by you"` tracking and one-click plain-text copy.
+- **Prioritised client questions:** Up to 8 plain-text questions sorted by impact (scope/owner/deadline/acceptance first) with per-question, copy-all, and full-summary buttons.
+- **Offline-first privacy:** Runs deterministically in the browser by default (**Rules-only**, zero network calls), with opt-in AI analysis behind strict validation and automatic local fallback.
 
 ---
 
@@ -58,7 +71,7 @@ DAILY_CALL_CAP=200
 - **Assistant / IDE:** Built with Google Antigravity.
 - **Models & External APIs:** Optional server-side integration with NVIDIA NIM (e.g. `nvidia/nemotron-3.5-lightning-30b-a3b` via `NVIDIA_API_KEY` and `MODEL_NAME`, or Google Gemini REST API via `GEMINI_API_KEY` and `MODEL_NAME`). Under NVIDIA Developer Trial (`build.nvidia.com` free-tier) terms, prompts and outputs are recorded and may be used to improve NVIDIA products and models, and the free tier is intended for prototyping/demo use rather than confidential or production workloads—use synthetic or non-confidential text in this demo.
 - **Libraries:** React `18.3.1`, ReactDOM `18.3.1`, Zod `4.6.7`, Vite `8.3.8`, TypeScript `5.9.3`, Vitest `4.1.12`, `@testing-library/react` `16.3.3`, `@testing-library/dom` `10.4.2`, `jsdom` `31.0.1`, `@playwright/test` `1.65.1`, `@axe-core/playwright` `4.11.3`, ESLint `9.39.5`, `eslint-plugin-react` `7.37.5`, `typescript-eslint` `8.73.0`.
-- **Assets:** No AI-generated images, fonts, or third-party scripts are used.
+- **Assets:** Custom vector logo (`public/clarify-logo.svg`); no external fonts, third-party scripts, or AI-generated image assets are used.
 
 ---
 

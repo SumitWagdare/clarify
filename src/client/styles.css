@@ -90,6 +90,18 @@ body {
   border-bottom: 1px solid var(--border-default);
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
 .brand-title {
   margin: 0;
   font-size: 1.75rem;
