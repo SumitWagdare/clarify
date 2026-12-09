@@ -62,3 +62,9 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **E2E & Accessibility (`src/tests/e2e/clarify.spec.ts`):** Added Playwright suite running against `localhost` (`127.0.0.1:4173`) verifying zero network requests in rules-only mode (Test 16), `@axe-core/playwright` WCAG checks and keyboard walkthrough (Test 19), inert XSS rendering in Chromium (Test 11), brief edit/re-analyse warning/reset (Test 18), and `dist/` secret scan (Test 17).
 - **Documentation (`README.md`, `docs/TEST_LOG.md`):** Documented architecture, key decisions, disclosures (Antigravity, Gemini free-tier terms, pinned libraries), planned unmeasured items, Vercel deployment guide, and human security checklist (Vercel Firewall rule, provider spend cap, key restriction/rotation).
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 46/46), `npm run build`, `npm run test:e2e` (3/3), `npm run audit:deps` (0 vulnerabilities), and `git ls-files` hygiene all passed.
+- **Commit:** `e0ae390` (`feat(m7): add Playwright e2e/axe suite, security audits, and final README`).
+
+## 2026-12-09 — Dev Middleware for Local `/api/analyze`
+
+- **Dev Server (`vite.config.ts`):** Added a dev-only `configureServer` middleware for `POST /api/analyze` that loads local `.env.local` server-side in Node via `loadEnv` and delegates to `src/server/analyzeHandler.ts` (never bundled into `dist/` or exposed to client `VITE_*` env vars).
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 46/46), `npm run build`, and `npm run test:e2e` (3/3) passed.
