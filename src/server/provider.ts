@@ -143,7 +143,14 @@ function stripOptionalMarkdownJsonFence(raw: string): string {
     const firstNewline = trimmed.indexOf('\n');
     const lastFence = trimmed.lastIndexOf('```');
     if (firstNewline !== -1 && lastFence > firstNewline) {
-      return trimmed.slice(firstNewline + 1, lastFence).trim();
+      trimmed = trimmed.slice(firstNewline + 1, lastFence).trim();
+    }
+  }
+  if (!trimmed.startsWith('{')) {
+    const firstBrace = trimmed.indexOf('{');
+    const lastBrace = trimmed.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return trimmed.slice(firstBrace, lastBrace + 1).trim();
     }
   }
   return trimmed;
@@ -271,6 +278,8 @@ export class NvidiaAnalysisProvider implements AnalysisProvider {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
 
+    const isNemotron = this.modelName.toLowerCase().includes('nemotron');
+
     try {
       const response = await this.fetchImpl(endpoint, {
         method: 'POST',
@@ -288,7 +297,8 @@ export class NvidiaAnalysisProvider implements AnalysisProvider {
           ],
           temperature: 0,
           max_tokens: this.maxOutputTokens,
-          stream: false
+          stream: false,
+          ...(isNemotron ? { chat_template_kwargs: { enable_thinking: false } } : {})
         })
       });
 

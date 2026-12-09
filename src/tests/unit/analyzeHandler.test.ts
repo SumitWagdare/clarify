@@ -216,6 +216,40 @@ describe('M6 prompt delimiter & Gemini adapter (mocked fetch)', () => {
     expect(sentBody.stream).toBe(false);
   });
 
+  it('disables thinking mode via chat_template_kwargs for Nemotron models', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  projectType: 'website',
+                  items: [],
+                  missingFields: []
+                })
+              }
+            }
+          ]
+        }),
+        { status: 200 }
+      )
+    );
+
+    const provider = new NvidiaAnalysisProvider({
+      apiKey: 'nvapi-fake-test-key',
+      modelName: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+      fetchImpl: fetchMock
+    });
+
+    await provider.analyze('Build a website.');
+    const [, init] = fetchMock.mock.calls[0]!;
+    const sentBody = JSON.parse(String(init?.body)) as {
+      chat_template_kwargs?: { enable_thinking?: boolean };
+    };
+    expect(sentBody.chat_template_kwargs).toEqual({ enable_thinking: false });
+  });
+
   it('createProviderFromEnv selects NvidiaAnalysisProvider when NVIDIA_API_KEY and MODEL_NAME are set', () => {
     const prevProvider = process.env.AI_PROVIDER;
     const prevNv = process.env.NVIDIA_API_KEY;
