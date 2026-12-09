@@ -16,3 +16,11 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **Schemas (`src/shared/schemas.ts`, `src/shared/types.ts`):** Implemented strict Zod schemas (`AnalysisResultSchema`, `ModelProposalSchema`, `ItemSchema`, `EvidenceSchema`, `MissingFieldSchema`, `BriefFieldSchema`, `AnalyzeRequestBodySchema`) plus recursive `safeJsonParse`/`assertNoDangerousKeys` rejecting `__proto__`, `constructor`, and `prototype`.
 - **Registry & Samples (`src/shared/registry.ts`, `src/shared/samples.ts`):** Added the 5 project types (`website`, `app`, `design`, `content`, `other`) with missing-field specs, keyword detector, and 3 synthetic sample requests.
 - **Verification:** `npm run lint`, `npm run typecheck`, and `npm run test` (8/8 passed) all exited 0.
+- **Commit:** `d4e9dd3` (`feat(m1): add strict Zod contract, unsafe-JSON checks, registry, and samples`).
+
+## 2026-12-09 — M2: Sanitiser & Deterministic Rules Engine
+
+- **Sanitiser (`src/shared/sanitiser.ts`):** Implemented `sanitiseRequestText` enforcing 1–4,000 characters after trim, Unicode NFC normalisation, CRLF/CR → LF conversion, stripping of zero-width, bidi-control, BOM, and non-`\n`/`\t` control characters, plus `normalizedNotice`.
+- **Rules Engine (`src/shared/rulesEngine.ts`):** Implemented linear-time sentence splitting (`splitSentences`), whole-phrase and bounded-regex extractors (deliverables, counts, calendar dates, weekday-only dates, relative time phrases, vague terms, responsibilities, tech constraints, budgets, concrete features, acceptance criteria), and `computeMissingFields`.
+- **Fixes applied on macOS verification:** Restored owner write permissions (`chmod -R u+w`) and reinstalled macOS native binaries (`npm ci --ignore-scripts`); fixed non-transitive overlap comparator in `deduplicateOverlappingCandidates` and formatted `4,000-character limit` message consistently in `sanitiseRequestText`.
+- **Verification:** `npm run lint`, `npm run typecheck`, and `npm run test` (4 files, 18/18 passed) all exited 0.
