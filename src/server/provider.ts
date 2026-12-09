@@ -11,12 +11,21 @@ export type ProviderFailureKind = 'TIMEOUT' | 'PROVIDER_ERROR' | 'INVALID_OUTPUT
 export class ProviderError extends Error {
   public readonly kind: ProviderFailureKind;
   public readonly retryable: boolean;
+  public readonly upstreamStatus?: number;
 
-  public constructor(kind: ProviderFailureKind, message: string, retryable: boolean) {
+  public constructor(
+    kind: ProviderFailureKind,
+    message: string,
+    retryable: boolean,
+    upstreamStatus?: number
+  ) {
     super(message);
     this.name = 'ProviderError';
     this.kind = kind;
     this.retryable = retryable;
+    if (upstreamStatus !== undefined) {
+      this.upstreamStatus = upstreamStatus;
+    }
   }
 }
 
@@ -188,10 +197,20 @@ export class GeminiAnalysisProvider implements AnalysisProvider {
       });
 
       if (response.status >= 500) {
-        throw new ProviderError('PROVIDER_ERROR', 'Upstream provider 5xx response.', true);
+        throw new ProviderError(
+          'PROVIDER_ERROR',
+          'Upstream provider 5xx response.',
+          true,
+          response.status
+        );
       }
       if (!response.ok) {
-        throw new ProviderError('PROVIDER_ERROR', 'Upstream provider rejected request.', false);
+        throw new ProviderError(
+          'PROVIDER_ERROR',
+          'Upstream provider rejected request.',
+          false,
+          response.status
+        );
       }
 
       const rawWrapper = await response.text();
@@ -265,16 +284,25 @@ export class NvidiaAnalysisProvider implements AnalysisProvider {
           ],
           temperature: 0,
           max_tokens: this.maxOutputTokens,
-          stream: false,
-          response_format: { type: 'json_object' }
+          stream: false
         })
       });
 
       if (response.status >= 500) {
-        throw new ProviderError('PROVIDER_ERROR', 'Upstream provider 5xx response.', true);
+        throw new ProviderError(
+          'PROVIDER_ERROR',
+          'Upstream provider 5xx response.',
+          true,
+          response.status
+        );
       }
       if (!response.ok) {
-        throw new ProviderError('PROVIDER_ERROR', 'Upstream provider rejected request.', false);
+        throw new ProviderError(
+          'PROVIDER_ERROR',
+          'Upstream provider rejected request.',
+          false,
+          response.status
+        );
       }
 
       const rawWrapper = await response.text();

@@ -22,6 +22,7 @@ export interface SafeLogEntry {
   status: number;
   durationMs: number;
   errorCode?: ApiErrorCode;
+  upstreamStatus?: number;
 }
 
 export class DailyCapLimiter {
@@ -172,14 +173,16 @@ function sendError(
   errorCode: ApiErrorCode,
   requestId: string,
   startedAt: number,
-  log: (entry: SafeLogEntry) => void
+  log: (entry: SafeLogEntry) => void,
+  upstreamStatus?: number
 ): void {
   writeJsonResponse(res, status, { error: errorCode });
   log({
     requestId,
     status,
     durationMs: Math.max(0, Math.round(performance.now() - startedAt)),
-    errorCode
+    errorCode,
+    ...(upstreamStatus !== undefined ? { upstreamStatus } : {})
   });
 }
 
@@ -355,7 +358,7 @@ export async function handleAnalyzeRequest(
     if (err instanceof ProviderError) {
       const status =
         err.kind === 'TIMEOUT' ? 504 : err.kind === 'INVALID_OUTPUT' ? 502 : 502;
-      sendError(res, status, err.kind, requestId, startedAt, log);
+      sendError(res, status, err.kind, requestId, startedAt, log, err.upstreamStatus);
       return;
     }
     sendError(res, 502, 'PROVIDER_ERROR', requestId, startedAt, log);
