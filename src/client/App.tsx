@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import {
   APP_NAME,
   InputValidationError,
@@ -620,6 +621,7 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
           ever sent to a client automatically. Use synthetic or non-confidential text in this demo.
         </p>
       </footer>
+      <SpeedInsights />
     </div>
   );
 }
