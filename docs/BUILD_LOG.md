@@ -24,3 +24,11 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **Rules Engine (`src/shared/rulesEngine.ts`):** Implemented linear-time sentence splitting (`splitSentences`), whole-phrase and bounded-regex extractors (deliverables, counts, calendar dates, weekday-only dates, relative time phrases, vague terms, responsibilities, tech constraints, budgets, concrete features, acceptance criteria), and `computeMissingFields`.
 - **Fixes applied on macOS verification:** Restored owner write permissions (`chmod -R u+w`) and reinstalled macOS native binaries (`npm ci --ignore-scripts`); fixed non-transitive overlap comparator in `deduplicateOverlappingCandidates` and formatted `4,000-character limit` message consistently in `sanitiseRequestText`.
 - **Verification:** `npm run lint`, `npm run typecheck`, and `npm run test` (4 files, 18/18 passed) all exited 0.
+- **Commit:** `005c544` (`feat(m2): add input sanitiser and deterministic rules engine`).
+
+## 2026-12-09 — M3: Deterministic Validator & Confirmed-Only Brief Builder
+
+- **Validator (`src/shared/validator.ts`):** Implemented `validateAnalysisProposal` and `isValidQuestion`: strict `ModelProposalSchema` check with `ValidatorRejectionError` (no partial results), exact UTF-16 quote verification and unique-occurrence offset repair (dropping missing/ambiguous evidence and incrementing `removedCount`), semantic guards (negation, hedges, conditionals, relative dates, prompt-injection meta-phrases), Confirmed-label-in-quote check, date/scope conflict grouping (`conflict: true`, attaching both quotes), and question filtering (plain text, `<=160` chars, no URLs, emails, or unsourced numbers/months, priority-sorted, max 8).
+- **Brief Builder (`src/shared/briefBuilder.ts`):** Implemented `buildBrief` using validated Confirmed items only, emitting verbatim quotes for Confirmed fields and exact `"To be confirmed"` (`status: "tbc"`) for everything else.
+- **Local Pipeline (`src/shared/analyzeLocal.ts`, `src/shared/index.ts`):** Wired `sanitiseRequestText` -> `runRulesEngine` -> `validateAnalysisProposal` and capped `rulesEngine` candidate items at 40 to stay within strict schema limits on dense 4,000-character inputs.
+- **Verification:** `npm run lint`, `npm run typecheck`, and `npm run test` (6 files, 33/33 passed) all exited 0.

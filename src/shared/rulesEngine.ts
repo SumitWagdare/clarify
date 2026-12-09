@@ -466,7 +466,7 @@ export function runRulesEngine(analysedText: string, projectTypeHint?: ProjectTy
     candidates
   );
 
-  const deduped = deduplicateOverlappingCandidates(candidates);
+  const deduped = deduplicateOverlappingCandidates(candidates).slice(0, 40);
   const items: Item[] = deduped.map((c, index) => ({
     id: `rule-${index + 1}`,
     category: c.category,
