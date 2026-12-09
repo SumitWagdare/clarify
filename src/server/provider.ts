@@ -20,7 +20,7 @@ export class ProviderError extends Error {
   }
 }
 
-export interface GeminiAdapterOptions {
+export interface AdapterOptions {
   apiKey: string;
   modelName: string;
   timeoutMs?: number;
@@ -103,6 +103,39 @@ interface GeminiApiResponse {
   }>;
 }
 
+interface OpenAICompatibleResponse {
+  choices?: Array<{
+    message?: {
+      content?: string | null;
+    };
+  }>;
+}
+
+function normalizeProjectTypeHint(projectType?: string): ProjectType | undefined {
+  if (
+    projectType === 'website' ||
+    projectType === 'app' ||
+    projectType === 'design' ||
+    projectType === 'content' ||
+    projectType === 'other'
+  ) {
+    return projectType;
+  }
+  return undefined;
+}
+
+function stripOptionalMarkdownJsonFence(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('```')) {
+    const firstNewline = trimmed.indexOf('\n');
+    const lastFence = trimmed.lastIndexOf('```');
+    if (firstNewline !== -1 && lastFence > firstNewline) {
+      return trimmed.slice(firstNewline + 1, lastFence).trim();
+    }
+  }
+  return trimmed;
+}
+
 export class GeminiAnalysisProvider implements AnalysisProvider {
   private readonly apiKey: string;
   private readonly modelName: string;
@@ -110,7 +143,7 @@ export class GeminiAnalysisProvider implements AnalysisProvider {
   private readonly maxOutputTokens: number;
   private readonly fetchImpl: typeof fetch;
 
-  public constructor(options: GeminiAdapterOptions) {
+  public constructor(options: AdapterOptions) {
     this.apiKey = options.apiKey;
     this.modelName = options.modelName;
     this.timeoutMs = options.timeoutMs ?? 20_000;
@@ -119,16 +152,7 @@ export class GeminiAnalysisProvider implements AnalysisProvider {
   }
 
   public async analyze(text: string, projectType?: string): Promise<unknown> {
-    const hint =
-      projectType === 'website' ||
-      projectType === 'app' ||
-      projectType === 'design' ||
-      projectType === 'content' ||
-      projectType === 'other'
-        ? (projectType as ProjectType)
-        : undefined;
-
-    const { userPrompt } = buildDelimitedUserPrompt(text, hint);
+    const { userPrompt } = buildDelimitedUserPrompt(text, normalizeProjectTypeHint(projectType));
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       this.modelName
     )}:generateContent`;
@@ -202,19 +226,132 @@ export class GeminiAnalysisProvider implements AnalysisProvider {
   }
 }
 
-export function createGeminiProviderFromEnv(
-  fetchImpl?: typeof fetch
-): GeminiAnalysisProvider | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+export class NvidiaAnalysisProvider implements AnalysisProvider {
+  private readonly apiKey: string;
+  private readonly modelName: string;
+  private readonly timeoutMs: number;
+  private readonly maxOutputTokens: number;
+  private readonly fetchImpl: typeof fetch;
+
+  public constructor(options: AdapterOptions) {
+    this.apiKey = options.apiKey;
+    this.modelName = options.modelName;
+    this.timeoutMs = options.timeoutMs ?? 20_000;
+    this.maxOutputTokens = options.maxOutputTokens ?? 2048;
+    this.fetchImpl = options.fetchImpl ?? fetch;
+  }
+
+  public async analyze(text: string, projectType?: string): Promise<unknown> {
+    const { userPrompt } = buildDelimitedUserPrompt(text, normalizeProjectTypeHint(projectType));
+    const endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+
+    try {
+      const response = await this.fetchImpl(endpoint, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${this.apiKey}`
+        },
+        body: JSON.stringify({
+          model: this.modelName,
+          messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0,
+          max_tokens: this.maxOutputTokens,
+          stream: false,
+          response_format: { type: 'json_object' }
+        })
+      });
+
+      if (response.status >= 500) {
+        throw new ProviderError('PROVIDER_ERROR', 'Upstream provider 5xx response.', true);
+      }
+      if (!response.ok) {
+        throw new ProviderError('PROVIDER_ERROR', 'Upstream provider rejected request.', false);
+      }
+
+      const rawWrapper = await response.text();
+      let parsedWrapper: OpenAICompatibleResponse;
+      try {
+        parsedWrapper = safeJsonParse(rawWrapper) as OpenAICompatibleResponse;
+      } catch {
+        throw new ProviderError('INVALID_OUTPUT', 'Malformed JSON envelope from provider.', false);
+      }
+
+      const contentText = parsedWrapper.choices?.[0]?.message?.content;
+      if (typeof contentText !== 'string' || contentText.trim().length === 0) {
+        throw new ProviderError('INVALID_OUTPUT', 'Empty choice output from provider.', false);
+      }
+
+      try {
+        return safeJsonParse(stripOptionalMarkdownJsonFence(contentText));
+      } catch {
+        throw new ProviderError('INVALID_OUTPUT', 'Malformed JSON proposal from provider.', false);
+      }
+    } catch (err) {
+      if (err instanceof ProviderError) {
+        throw err;
+      }
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw new ProviderError('TIMEOUT', 'Provider call timed out.', false);
+      }
+      throw new ProviderError('PROVIDER_ERROR', 'Network failure calling provider.', true);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+
+export function createProviderFromEnv(fetchImpl?: typeof fetch): AnalysisProvider | null {
   const modelName = process.env.MODEL_NAME?.trim();
-  if (!apiKey || !modelName) {
+  if (!modelName) {
     return null;
   }
-  return new GeminiAnalysisProvider({
-    apiKey,
-    modelName,
-    timeoutMs: 20_000,
-    maxOutputTokens: 2048,
-    ...(fetchImpl ? { fetchImpl } : {})
-  });
+
+  const preferred = process.env.AI_PROVIDER?.trim().toLowerCase();
+  const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+
+  if (preferred === 'gemini') {
+    return geminiKey
+      ? new GeminiAnalysisProvider({
+          apiKey: geminiKey,
+          modelName,
+          timeoutMs: 20_000,
+          maxOutputTokens: 2048,
+          ...(fetchImpl ? { fetchImpl } : {})
+        })
+      : null;
+  }
+
+  if (preferred === 'nvidia' || nvidiaKey) {
+    return nvidiaKey
+      ? new NvidiaAnalysisProvider({
+          apiKey: nvidiaKey,
+          modelName,
+          timeoutMs: 20_000,
+          maxOutputTokens: 2048,
+          ...(fetchImpl ? { fetchImpl } : {})
+        })
+      : null;
+  }
+
+  if (geminiKey) {
+    return new GeminiAnalysisProvider({
+      apiKey: geminiKey,
+      modelName,
+      timeoutMs: 20_000,
+      maxOutputTokens: 2048,
+      ...(fetchImpl ? { fetchImpl } : {})
+    });
+  }
+
+  return null;
 }

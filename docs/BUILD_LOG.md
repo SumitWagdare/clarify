@@ -76,3 +76,10 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **Expanded Rules Coverage (`src/shared/rulesEngine.ts`):** Added safe, exact-phrase deliverable, feature, vague-quality, and relative-timing terms (`online store`, `appointment booking`, `google maps`, `as soon as possible`, etc.).
 - **One-Click Summary Copy (`src/client/components/BriefPanel.tsx`, `src/client/App.tsx`):** Added `Copy full summary` button copying the current edited brief and active numbered client questions as plain text.
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 48/48), `npm run build`, `npm run test:e2e` (3/3), and `npm run audit:deps` (0 vulnerabilities) all passed.
+- **Commit:** `be97177` (`feat: merge rules checks into AI pipeline, expand patterns, add full summary copy`).
+
+## 2026-12-09 — NVIDIA NIM Adapter (`z-ai/glm-5.3-flash`) & Consent Terms Update
+
+- **Provider Adapter (`src/server/provider.ts`, `src/server/prompt.ts`, `src/server/analyzeHandler.ts`):** Added `NvidiaAnalysisProvider` behind `AnalysisProvider` (`https://integrate.api.nvidia.com/v1/chat/completions`, `Authorization: Bearer`, `temperature: 0`, `max_tokens: 2048`, `stream: false`, `response_format: { type: 'json_object' }`, optional JSON fence cleanup + `safeJsonParse`), plus `createProviderFromEnv` supporting `NVIDIA_API_KEY` / `AI_PROVIDER` alongside Gemini.
+- **Consent & Env Config (`src/client/components/InputPanel.tsx`, `src/client/App.tsx`, `.env.example`, `vite.config.ts`, `README.md`):** Updated UI consent and privacy text for NVIDIA NIM Developer Trial (free-tier) terms, forwarded `NVIDIA_API_KEY` and `AI_PROVIDER` in dev middleware, and added `nvapi-` / `NVIDIA_API_KEY` to `clarify.spec.ts` `dist/` scan.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 50/50), `npm run build`, and `npm run test:e2e` (3/3) all passed.

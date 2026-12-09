@@ -160,7 +160,7 @@ describe('M5 UI end-to-end rules-only flow', () => {
     expect(analyzeButton.disabled).toBe(true);
 
     fireEvent.click(
-      screen.getByLabelText('My request text will be sent to Google Gemini (free tier) for analysis.')
+      screen.getByLabelText('My request text will be sent to NVIDIA NIM (free tier) for analysis.')
     );
     expect(analyzeButton.disabled).toBe(false);
 

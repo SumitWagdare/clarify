@@ -113,7 +113,14 @@ test.describe('Clarify E2E, Accessibility, Network & Hygiene', () => {
     const files = collectFilesRecursive(distDir);
     expect(files.length).toBeGreaterThan(0);
 
-    const forbiddenPatterns = ['AIza', 'sk-', 'GEMINI_API_KEY', 'x-goog-api-key'];
+    const forbiddenPatterns = [
+      'AIza',
+      'sk-',
+      'nvapi-',
+      'GEMINI_API_KEY',
+      'NVIDIA_API_KEY',
+      'x-goog-api-key'
+    ];
     for (const filePath of files) {
       if (!/\.(html|js|css|json|txt)$/i.test(filePath)) {
         continue;

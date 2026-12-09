@@ -11,7 +11,7 @@ import {
   validateAnalysisProposal
 } from '../shared/index';
 import type { ApiErrorCode, Evidence, Item, ModelProposal } from '../shared/index';
-import { ProviderError, createGeminiProviderFromEnv } from './provider';
+import { ProviderError, createProviderFromEnv } from './provider';
 import type { AnalysisProvider } from './provider';
 
 export const MAX_BODY_BYTES = 16 * 1024;
@@ -338,7 +338,7 @@ export async function handleAnalyzeRequest(
     return;
   }
 
-  const provider = deps.getProvider ? deps.getProvider() : createGeminiProviderFromEnv();
+  const provider = deps.getProvider ? deps.getProvider() : createProviderFromEnv();
   if (!provider) {
     sendError(res, 503, 'PROVIDER_ERROR', requestId, startedAt, log);
     return;

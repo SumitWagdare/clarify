@@ -19,7 +19,7 @@ Paste a single client request. Clarify keeps the analysed request text visible a
   - `briefBuilder.ts`: Builds `BriefField[]` strictly from validated `Confirmed` items using verbatim quotes (`"To be confirmed"` otherwise).
 - **Serverless Endpoint (`api/analyze.ts` → `src/server/`)**: Optional Vercel serverless function used only when the user selects AI-assisted mode and ticks the explicit consent checkbox:
   - `prompt.ts`: Fixed system prompt + per-request `crypto.randomUUID()` delimiter wrapping untrusted client text.
-  - `provider.ts`: `AnalysisProvider` interface + `GeminiAnalysisProvider` REST adapter reading `GEMINI_API_KEY` and `MODEL_NAME` from server environment variables (`x-goog-api-key` header, `temperature: 0`, `maxOutputTokens: 2048`, `responseSchema`, `AbortController` 20s timeout).
+  - `provider.ts`: `AnalysisProvider` interface with `NvidiaAnalysisProvider` (`https://integrate.api.nvidia.com/v1/chat/completions`, `Authorization: Bearer`, `temperature: 0`, `max_tokens: 2048`) and `GeminiAnalysisProvider` (`x-goog-api-key` header, `temperature: 0`, `maxOutputTokens: 2048`), reading keys and `MODEL_NAME` from server environment variables with an `AbortController` 20s timeout.
   - `analyzeHandler.ts`: Enforces `POST`-only, same-origin checks (`Origin` / `Sec-Fetch-Site`), `application/json`, 16 KB body limit, `__proto__`/`constructor`/`prototype` rejection, best-effort daily call cap (`DAILY_CALL_CAP`, default `200`), at most 1 retry strictly on network/5xx errors, error codes only, and request-id-only logging.
 
 ---
@@ -27,7 +27,7 @@ Paste a single client request. Clarify keeps the analysed request text visible a
 ## Key Technical Decisions
 
 1. **Rules-only by default:** Browser execution uses `src/shared/analyzeLocal.ts` with zero network requests.
-2. **Opt-in AI with full deterministic verification:** AI-assisted mode requires ticking `"My request text will be sent to Google Gemini (free tier) for analysis."` Server responses are validated on the server and re-verified on the client. Any provider failure (`TIMEOUT`, `RATE_LIMITED`, `PROVIDER_ERROR`, `INVALID_OUTPUT`) offers retry and one-click fallback to rules-only mode.
+2. **Opt-in AI with full deterministic verification:** AI-assisted mode requires ticking `"My request text will be sent to NVIDIA NIM (free tier) for analysis."` Server responses are validated on the server and re-verified on the client. Any provider failure (`TIMEOUT`, `RATE_LIMITED`, `PROVIDER_ERROR`, `INVALID_OUTPUT`) offers retry and one-click fallback to rules-only mode.
 3. **Strict CSP & XSS prevention:** `eslint.config.js` sets `react/no-danger: error`, forbids inline `style` props, and forbids `localStorage`/`sessionStorage`. Highlights are rendered as React text nodes and `<mark>` elements. `vercel.json` sets strict `Content-Security-Policy`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy: same-origin`.
 
 ---
@@ -35,7 +35,7 @@ Paste a single client request. Clarify keeps the analysed request text visible a
 ## Disclosures
 
 - **Assistant / IDE:** Built with Google Antigravity.
-- **Models & External APIs:** Optional server-side integration with the Google Gemini REST API (configured via server environment variables `GEMINI_API_KEY` and `MODEL_NAME`, e.g., `gemini-2.5-flash` free tier). Under Google Gemini API free-tier terms, submitted prompts and outputs may be reviewed or used by Google for product improvement—use synthetic or non-confidential text in this demo.
+- **Models & External APIs:** Optional server-side integration with NVIDIA NIM (`z-ai/glm-5.3-flash` via `NVIDIA_API_KEY` and `MODEL_NAME`, or Google Gemini REST API via `GEMINI_API_KEY` and `MODEL_NAME`). Under NVIDIA Developer Trial (`build.nvidia.com` free-tier) terms, prompts and outputs are recorded and may be used to improve NVIDIA products and models, and the free tier is intended for prototyping/demo use rather than confidential or production workloads—use synthetic or non-confidential text in this demo.
 - **Libraries:** React `18.3.1`, ReactDOM `18.3.1`, Zod `4.6.7`, Vite `8.3.8`, TypeScript `5.9.3`, Vitest `4.1.12`, `@testing-library/react` `16.3.3`, `@testing-library/dom` `10.4.2`, `jsdom` `31.0.1`, `@playwright/test` `1.65.1`, `@axe-core/playwright` `4.11.3`, ESLint `9.39.5`, `eslint-plugin-react` `7.37.5`, `typescript-eslint` `8.73.0`.
 - **Assets:** No AI-generated images, fonts, or third-party scripts are used.
 
@@ -58,21 +58,23 @@ npm run dev
 ```
 If you test AI-assisted mode locally, create `.env.local` yourself (never commit `.env*` files) with:
 ```text
-GEMINI_API_KEY=your-key-here
-MODEL_NAME=gemini-2.5-flash
+AI_PROVIDER=nvidia
+NVIDIA_API_KEY=your-key-here
+MODEL_NAME=z-ai/glm-5.3-flash
 DAILY_CALL_CAP=200
 ```
 
 ### Deploying to Vercel
 1. Connect the repository in Vercel (framework preset: **Vite**; build command: `npm run build`; output directory: `dist`; serverless function: `api/analyze.ts`).
 2. Add environment variables in **Vercel Project Settings → Environment Variables** (never prefix with `VITE_`):
-   - `GEMINI_API_KEY`
-   - `MODEL_NAME` (e.g., `gemini-2.5-flash`)
+   - `AI_PROVIDER=nvidia`
+   - `NVIDIA_API_KEY` (or `GEMINI_API_KEY` if using Gemini)
+   - `MODEL_NAME` (`z-ai/glm-5.3-flash`)
    - `DAILY_CALL_CAP` (optional, defaults to `200`)
 3. **Human Security Checklist (required before sharing publicly):**
    - [ ] Configure a **Vercel Firewall rate-limit rule** on `/api/analyze` (the in-memory counter does not enforce limits across serverless instances).
-   - [ ] Set a **provider spend cap and quota alert** in Google AI Studio / Google Cloud.
-   - [ ] **Restrict the API key** to the Generative Language API only.
+   - [ ] Set a **provider spend cap and quota alert** in your provider console.
+   - [ ] **Restrict/scope the API key** where supported by the provider.
    - [ ] **Rotate the API key immediately** if it is ever exposed in logs, screenshots, or commits.
 
 ---

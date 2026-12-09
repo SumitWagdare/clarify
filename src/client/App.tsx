@@ -591,7 +591,7 @@ export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
           <strong>Active mode:</strong>{' '}
           {mode === 'rules'
             ? 'Rules-only (text stays in your browser; zero network requests are made).'
-            : 'AI-assisted opt-in (when consented and analysed, text is sent to /api/analyze and Google Gemini free tier).'}
+            : 'AI-assisted opt-in (when consented and analysed, text is sent to /api/analyze and NVIDIA NIM free tier).'}
         </p>
         <p>
           Nothing is saved by Clarify (in-memory only, no cookies or browser storage), and nothing is

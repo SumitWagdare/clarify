@@ -12,6 +12,12 @@ export default defineConfig({
         server.middlewares.use('/api/analyze', async (req, res, next) => {
           try {
             const env = loadEnv('development', process.cwd(), '');
+            if (env.AI_PROVIDER) {
+              process.env.AI_PROVIDER = env.AI_PROVIDER;
+            }
+            if (env.NVIDIA_API_KEY) {
+              process.env.NVIDIA_API_KEY = env.NVIDIA_API_KEY;
+            }
             if (env.GEMINI_API_KEY) {
               process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
             }

@@ -3,7 +3,12 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, expect, it, vi } from 'vitest';
 import { DailyCapLimiter, handleAnalyzeRequest } from '../../server/analyzeHandler';
 import type { SafeLogEntry } from '../../server/analyzeHandler';
-import { GeminiAnalysisProvider, ProviderError } from '../../server/provider';
+import {
+  GeminiAnalysisProvider,
+  NvidiaAnalysisProvider,
+  ProviderError,
+  createProviderFromEnv
+} from '../../server/provider';
 import type { AnalysisProvider } from '../../server/provider';
 import { buildDelimitedUserPrompt } from '../../server/prompt';
 import { TBC_VALUE } from '../../shared/index';
@@ -150,6 +155,95 @@ describe('M6 prompt delimiter & Gemini adapter (mocked fetch)', () => {
       kind: 'PROVIDER_ERROR',
       retryable: true
     });
+  });
+
+  it('NvidiaAnalysisProvider calls integrate.api.nvidia.com with Bearer header, temp 0, and token cap', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  '```json\n' +
+                  JSON.stringify({
+                    projectType: 'website',
+                    items: [
+                      {
+                        id: 'nv-1',
+                        category: 'deliverable',
+                        label: 'website',
+                        status: 'confirmed',
+                        evidence: [{ quote: 'website', start: 8, end: 15 }],
+                        reason: 'Explicit deliverable.'
+                      }
+                    ],
+                    missingFields: []
+                  }) +
+                  '\n```'
+              }
+            }
+          ]
+        }),
+        { status: 200 }
+      )
+    );
+
+    const provider = new NvidiaAnalysisProvider({
+      apiKey: 'nvapi-fake-test-key',
+      modelName: 'z-ai/glm-5.3-flash',
+      fetchImpl: fetchMock
+    });
+
+    const out = await provider.analyze('Build a website.');
+    expect(out).toMatchObject({ projectType: 'website' });
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(String(url)).toBe('https://integrate.api.nvidia.com/v1/chat/completions');
+    expect((init?.headers as Record<string, string>).Authorization).toBe(
+      'Bearer nvapi-fake-test-key'
+    );
+
+    const sentBody = JSON.parse(String(init?.body)) as {
+      model: string;
+      temperature: number;
+      max_tokens: number;
+      stream: boolean;
+    };
+    expect(sentBody.model).toBe('z-ai/glm-5.3-flash');
+    expect(sentBody.temperature).toBe(0);
+    expect(sentBody.max_tokens).toBe(2048);
+    expect(sentBody.stream).toBe(false);
+  });
+
+  it('createProviderFromEnv selects NvidiaAnalysisProvider when NVIDIA_API_KEY and MODEL_NAME are set', () => {
+    const prevProvider = process.env.AI_PROVIDER;
+    const prevNv = process.env.NVIDIA_API_KEY;
+    const prevModel = process.env.MODEL_NAME;
+
+    try {
+      delete process.env.AI_PROVIDER;
+      process.env.NVIDIA_API_KEY = 'nvapi-test';
+      process.env.MODEL_NAME = 'z-ai/glm-5.3-flash';
+      const selected = createProviderFromEnv();
+      expect(selected).toBeInstanceOf(NvidiaAnalysisProvider);
+    } finally {
+      if (prevProvider === undefined) {
+        delete process.env.AI_PROVIDER;
+      } else {
+        process.env.AI_PROVIDER = prevProvider;
+      }
+      if (prevNv === undefined) {
+        delete process.env.NVIDIA_API_KEY;
+      } else {
+        process.env.NVIDIA_API_KEY = prevNv;
+      }
+      if (prevModel === undefined) {
+        delete process.env.MODEL_NAME;
+      } else {
+        process.env.MODEL_NAME = prevModel;
+      }
+    }
   });
 });
 

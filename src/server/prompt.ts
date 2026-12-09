@@ -9,7 +9,8 @@ export const SYSTEM_PROMPT = [
   'Every item MUST cite an exact verbatim quote from the client text with UTF-16 [start, end) offsets into the raw delimited text.',
   'NEVER invent, estimate, or fill in missing facts, dates, budgets, features, or acceptance criteria.',
   'If something is vague, hedged, negated, conditional, relative (e.g. "quickly", "Friday" without date), or conflicting, mark status as "unclear".',
-  'Return ONLY valid JSON matching the requested schema. Do not include extra keys.'
+  'Return ONLY a single valid JSON object with NO markdown fences and NO extra keys, matching this exact shape:',
+  '{"projectType":"website"|"app"|"design"|"content"|"other","items":[{"id":"string","category":"deliverable"|"feature"|"constraint"|"date"|"responsibility"|"quality"|"other","label":"string (must literally appear in quote if confirmed, max 80 chars)","status":"confirmed"|"unclear","conflict":boolean (optional),"evidence":[{"quote":"exact substring (2-200 chars)","start":integer,"end":integer}],"reason":"string (max 200 chars)"}],"missingFields":[{"id":"string","field":"string","question":"plain text <=160 chars, no URLs/emails/invented numbers","priority":1|2|3,"why":"string (max 160 chars)"}],"questions":["optional strings <=160 chars"]}.'
 ].join(' ');
 
 export interface DelimitedPrompt {

@@ -93,7 +93,7 @@ export function InputPanel({
               checked={mode === 'ai'}
               onChange={() => onModeChange('ai')}
             />
-            <span>AI-assisted (opt-in via Google Gemini free tier)</span>
+            <span>AI-assisted (opt-in via NVIDIA NIM — GLM 5.3 Flash free tier)</span>
           </label>
         </div>
 
@@ -106,12 +106,13 @@ export function InputPanel({
                 checked={aiConsentChecked}
                 onChange={(event) => onAiConsentChange(event.target.checked)}
               />
-              <span>My request text will be sent to Google Gemini (free tier) for analysis.</span>
+              <span>My request text will be sent to NVIDIA NIM (free tier) for analysis.</span>
             </label>
             <p className="consent-note">
-              Under Google Gemini API free-tier terms, submitted text and outputs may be reviewed
-              or used by Google to improve its products. Deterministic rules and strict validation
-              still run on every result.
+              Under NVIDIA Developer Trial (free-tier) terms, prompts and outputs are recorded and
+              may be used to improve NVIDIA products and models (prototyping/demo only; do not send
+              confidential data). Deterministic rules and strict validation still run on every
+              result.
             </p>
           </div>
         ) : null}
