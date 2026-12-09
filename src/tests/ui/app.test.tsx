@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../client/App';
+import { analyzeWithServer } from '../../client/lib/aiClient';
 import { MAX_REQUEST_LENGTH, TBC_VALUE } from '../../shared/index';
 
 describe('M5 UI end-to-end rules-only flow', () => {
@@ -170,5 +171,19 @@ describe('M5 UI end-to-end rules-only flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Use rules-only fallback' }));
     expect(screen.getByText(/fell back to deterministic rules-only analysis/i)).toBeTruthy();
     expect((screen.getByLabelText('Deliverable') as HTMLInputElement).value).toBe('website');
+  });
+
+  it('Test 13 (aiClient): rejects malformed JSON/schema mismatch and maps API error codes cleanly', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('not-json', { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: 'RATE_LIMITED' }), { status: 429 })
+      );
+
+    await expect(analyzeWithServer('Build a website.')).rejects.toThrow('INVALID_OUTPUT');
+    await expect(analyzeWithServer('Build a website.')).rejects.toThrow('RATE_LIMITED');
+
+    fetchSpy.mockRestore();
   });
 });

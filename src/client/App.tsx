@@ -25,6 +25,7 @@ import { HighlightedText } from './components/HighlightedText';
 import { InputPanel } from './components/InputPanel';
 import type { AnalysisMode } from './components/InputPanel';
 import { QuestionsPanel } from './components/QuestionsPanel';
+import { analyzeWithServer } from './lib/aiClient';
 import { copyPlainText } from './lib/clipboard';
 
 export interface ErrorBannerState {
@@ -135,7 +136,7 @@ function mapRemoteErrorMessage(code: ApiErrorCode): string {
   }
 }
 
-export function App({ analyzeRemote }: AppProps) {
+export function App({ analyzeRemote = analyzeWithServer }: AppProps) {
   const [requestText, setRequestText] = useState('');
   const [projectTypeHint, setProjectTypeHint] = useState<ProjectType | 'auto'>('auto');
   const [mode, setMode] = useState<AnalysisMode>('rules');
@@ -225,9 +226,8 @@ export function App({ analyzeRemote }: AppProps) {
     setErrorBanner(null);
     setPendingReanalyzeConfirm(false);
 
-    let sanitised;
     try {
-      sanitised = sanitiseRequestText(requestText);
+      sanitiseRequestText(requestText);
     } catch (err) {
       if (err instanceof InputValidationError) {
         setErrorBanner({
@@ -268,10 +268,7 @@ export function App({ analyzeRemote }: AppProps) {
     setLiveAnnouncement('Analysing request with AI-assisted mode…');
 
     try {
-      if (!analyzeRemote) {
-        throw new Error('PROVIDER_ERROR');
-      }
-      const remoteResult = await analyzeRemote(sanitised.analysedText, hint);
+      const remoteResult = await analyzeRemote(requestText, hint);
       applyAnalysisResult(remoteResult, null);
     } catch (err) {
       const knownCode: ApiErrorCode =
