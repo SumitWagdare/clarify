@@ -55,3 +55,10 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **Server Hardening (`src/server/analyzeHandler.ts`, `api/analyze.ts`):** Enforced `POST`-only, same-origin `Origin`/`Sec-Fetch-Site` check (no `Access-Control-Allow-Origin`), `application/json` content-type, 16 KB max body size, `safeJsonParse` + `AnalyzeRequestBodySchema` + `sanitiseRequestText`, best-effort `DAILY_CALL_CAP` (`default 200`), single retry strictly on network/5xx errors (never on `INVALID_OUTPUT` or `TIMEOUT`), `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, safe error codes only, and request-id-only logging (never logging `request_text`, prompts, or responses).
 - **Client Wiring (`src/client/lib/aiClient.ts`, `src/client/App.tsx`):** Wired opt-in `analyzeWithServer` with client-side schema and validator re-verification after server responses.
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 46/46 passed), and `npm run build` all exited 0 (all AI tests run against mocked providers/fetch).
+- **Commit:** `91cd6bc` (`feat(m6): add hardened /api/analyze, Gemini adapter, and opt-in client`).
+
+## 2026-12-09 — M7: Playwright E2E, Accessibility Audit, Security Hygiene & Final Documentation
+
+- **E2E & Accessibility (`src/tests/e2e/clarify.spec.ts`):** Added Playwright suite running against `localhost` (`127.0.0.1:4173`) verifying zero network requests in rules-only mode (Test 16), `@axe-core/playwright` WCAG checks and keyboard walkthrough (Test 19), inert XSS rendering in Chromium (Test 11), brief edit/re-analyse warning/reset (Test 18), and `dist/` secret scan (Test 17).
+- **Documentation (`README.md`, `docs/TEST_LOG.md`):** Documented architecture, key decisions, disclosures (Antigravity, Gemini free-tier terms, pinned libraries), planned unmeasured items, Vercel deployment guide, and human security checklist (Vercel Firewall rule, provider spend cap, key restriction/rotation).
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (8 files, 46/46), `npm run build`, `npm run test:e2e` (3/3), `npm run audit:deps` (0 vulnerabilities), and `git ls-files` hygiene all passed.
