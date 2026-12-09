@@ -97,4 +97,7 @@ All automated checks (`eslint`, strict `tsc` for app and API, Vitest unit and js
 
 ## Contributions
 
+### Contributors
+- **Sarthak Mandlik**
+
 Contributions guide and issue templates are **planned**. Please open an issue or pull request once contribution guidelines are published.
