@@ -93,7 +93,7 @@ export function InputPanel({
               checked={mode === 'ai'}
               onChange={() => onModeChange('ai')}
             />
-            <span>AI-assisted (opt-in via NVIDIA NIM — GLM 5.3 Flash free tier)</span>
+            <span>AI-assisted (opt-in via NVIDIA NIM free tier)</span>
           </label>
         </div>
 
