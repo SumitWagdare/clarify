@@ -247,7 +247,7 @@ export function App({ analyzeRemote }: AppProps) {
       const msg = forceRulesFallback
         ? 'AI mode unavailable — fell back to deterministic rules-only analysis (local, no network).'
         : null;
-      runRulesOnlyAnalysis(sanitised.analysedText, hint, msg);
+      runRulesOnlyAnalysis(requestText, hint, msg);
       return;
     }
 

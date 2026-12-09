@@ -39,3 +39,10 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **UI Components (`src/client/App.tsx`, `src/client/components/*`, `src/client/styles.css`):** Implemented responsive single-page layout (`InputPanel`, `HighlightedText`, `FindingsPanel`, `BriefPanel`, `QuestionsPanel`), class-only WCAG AA styling (`prefers-reduced-motion`, skip link, semantic landmarks, `aria-live`, word+icon status labels), clipboard utility (`src/client/lib/clipboard.ts`), and all error/loading/empty/fallback states.
 - **CSP & Safety:** Zero inline `style` props, zero `dangerouslySetInnerHTML`, zero browser storage, zero external fonts/scripts; updated `index.html` metadata.
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (6 files, 33/33 passed), and `npm run build` all exited 0.
+- **Commit:** `294aca7` (`feat(m4): add accessible UI shell and class-only styling`).
+
+## 2026-12-09 — M5: End-to-End Rules-Only Flow & UI Verification
+
+- **Flow & Fixes (`src/client/App.tsx`):** Wired end-to-end rules-only pipeline in React memory only, fixed `normalizedNotice` preservation when passing input into `analyzeLocal`, added item-removal brief recomputation, N/A question filtering, edit-overwrite warning dialog, clipboard copy with plain-text formatting, and Clear/Reset.
+- **UI Tests (`src/tests/ui/app.test.tsx`):** Added jsdom tests for empty/blank/over-limit states (Test 12), normalized notice & highlights, item removal & N/A toggle, inert XSS rendering (Test 11), brief editing/copying/re-analyse warning/reset (Test 18), and AI consent + retry/fallback flows.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (7 files, 38/38 passed), and `npm run build` all exited 0.
