@@ -79,6 +79,9 @@ describe('M5 UI end-to-end rules-only flow', () => {
 
   it('Test 11 (XSS): renders script and img payloads as inert text', () => {
     render(<App />);
+    // Count initial scripts (SpeedInsights may add legitimate scripts)
+    const initialScriptCount = document.querySelectorAll('script').length;
+    
     const payload = '<script>alert(1)</script> and <img src=x onerror=alert(1)> for a website.';
     const textarea = screen.getByLabelText(/Client message or email/i);
     fireEvent.change(textarea, { target: { value: payload } });
@@ -87,7 +90,8 @@ describe('M5 UI end-to-end rules-only flow', () => {
     const display = screen.getByTestId('original-text-display');
     expect(display.textContent).toContain('<script>alert(1)</script>');
     expect(display.textContent).toContain('<img src=x onerror=alert(1)>');
-    expect(document.querySelectorAll('script').length).toBe(0);
+    // No new malicious scripts should be added beyond initial legitimate ones
+    expect(document.querySelectorAll('script').length).toBe(initialScriptCount);
     expect(document.querySelectorAll('img').length).toBe(0);
   });
 
