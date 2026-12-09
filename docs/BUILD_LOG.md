@@ -32,3 +32,10 @@ Dated architectural decisions, milestone progress, and commits for **Clarify**.
 - **Brief Builder (`src/shared/briefBuilder.ts`):** Implemented `buildBrief` using validated Confirmed items only, emitting verbatim quotes for Confirmed fields and exact `"To be confirmed"` (`status: "tbc"`) for everything else.
 - **Local Pipeline (`src/shared/analyzeLocal.ts`, `src/shared/index.ts`):** Wired `sanitiseRequestText` -> `runRulesEngine` -> `validateAnalysisProposal` and capped `rulesEngine` candidate items at 40 to stay within strict schema limits on dense 4,000-character inputs.
 - **Verification:** `npm run lint`, `npm run typecheck`, and `npm run test` (6 files, 33/33 passed) all exited 0.
+- **Commit:** `90d8bb7` (`feat(m3): add deterministic validator, brief builder, and local analysis pipeline`).
+
+## 2026-12-09 — M4: Accessible UI Shell & Class-Only Styles
+
+- **UI Components (`src/client/App.tsx`, `src/client/components/*`, `src/client/styles.css`):** Implemented responsive single-page layout (`InputPanel`, `HighlightedText`, `FindingsPanel`, `BriefPanel`, `QuestionsPanel`), class-only WCAG AA styling (`prefers-reduced-motion`, skip link, semantic landmarks, `aria-live`, word+icon status labels), clipboard utility (`src/client/lib/clipboard.ts`), and all error/loading/empty/fallback states.
+- **CSP & Safety:** Zero inline `style` props, zero `dangerouslySetInnerHTML`, zero browser storage, zero external fonts/scripts; updated `index.html` metadata.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run test` (6 files, 33/33 passed), and `npm run build` all exited 0.
