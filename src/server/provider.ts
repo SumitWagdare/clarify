@@ -134,7 +134,11 @@ function normalizeProjectTypeHint(projectType?: string): ProjectType | undefined
 }
 
 function stripOptionalMarkdownJsonFence(raw: string): string {
-  const trimmed = raw.trim();
+  let trimmed = raw.trim();
+  const thinkEnd = trimmed.lastIndexOf('</think>');
+  if (trimmed.startsWith('<think>') && thinkEnd !== -1) {
+    trimmed = trimmed.slice(thinkEnd + '</think>'.length).trim();
+  }
   if (trimmed.startsWith('```')) {
     const firstNewline = trimmed.indexOf('\n');
     const lastFence = trimmed.lastIndexOf('```');

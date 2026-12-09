@@ -165,7 +165,7 @@ describe('M6 prompt delimiter & Gemini adapter (mocked fetch)', () => {
             {
               message: {
                 content:
-                  '```json\n' +
+                  '<think>checking quotes</think>\n```json\n' +
                   JSON.stringify({
                     projectType: 'website',
                     items: [
